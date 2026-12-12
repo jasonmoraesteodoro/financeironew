@@ -7,7 +7,6 @@ import {
   BarChart3, 
   Settings, 
   LogOut,
-  DollarSign
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -25,7 +24,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, isMobile, on
     { id: 'dashboard', label: 'Dashboard', icon: Home },
     { id: 'income', label: 'Receitas', icon: TrendingUp },
     { id: 'expenses', label: 'Despesas', icon: TrendingDown },
-    { id: 'investments', label: 'Investimentos', icon: Banknote },
+    { id: 'investments', label: 'Bancos e Invest.', icon: Banknote },
     { id: 'reports', label: 'Relatórios', icon: BarChart3 },
     { id: 'settings', label: 'Configurações', icon: Settings },
   ];
@@ -42,13 +41,8 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, isMobile, on
       {/* Logo */}
       <div className="p-6 border-b border-gray-200">
         <div className="flex items-center space-x-3">
-          <div className="bg-blue-600 p-2 rounded-lg">
-            <DollarSign className="w-6 h-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-gray-900">My Finance</h1>
-            <p className="text-sm text-gray-500">Gestão Financeira</p>
-          </div>
+          <img className="w-10" src="/mandato.png" alt="" />
+          <h1 className="text-lg font-bold text-[#073e33]">Mandato <span className="text-[#d04d00]">Hub</span> <span className="block text-xs uppercase tracking-widest">Financeiro</span></h1>
         </div>
       </div>
 
@@ -61,7 +55,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, isMobile, on
               <li key={item.id}>
                 <button
                   onClick={() => handleMenuClick(item.id)}
-                  className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
+                  className={`w-full text-left whitespace-nowrap flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
                     activeTab === item.id
                       ? 'bg-blue-50 text-blue-700 border border-blue-200'
                       : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'

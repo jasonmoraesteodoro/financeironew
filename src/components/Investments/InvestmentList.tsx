@@ -26,11 +26,10 @@ const InvestmentList: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h3 className="text-2xl font-bold text-gray-900 flex items-center">
-            💰
-            <span className="ml-2">Meus Investimentos</span>
+            <span className="ml-2">Saldos Bancários</span>
           </h3>
           <p className="text-sm text-gray-600 mt-1">
-            Total investido: <span className="font-semibold whitespace-nowrap">{formatInvestmentCurrency(totalAmount)}</span> ({investmentTransactions.length} investimentos)
+            Soma dos registros: <span className="font-semibold whitespace-nowrap">{formatInvestmentCurrency(totalAmount)}</span> ({investmentTransactions.length} registros)
           </p>
         </div>
         <div className="flex items-center space-x-3">
@@ -39,7 +38,7 @@ const InvestmentList: React.FC = () => {
             className="inline-flex items-center px-4 py-2.5 rounded-lg text-white font-medium transition-colors shadow-sm bg-blue-600 hover:bg-blue-700"
           >
             <Plus className="w-4 h-4 mr-2" />
-            Novo Investimento
+            Novo saldo
           </button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { MovementTypes } from '../Investments/Banks';
 import React, { useState } from 'react';
 import { User, Tag, Lock, Banknote } from 'lucide-react';
 import ProfileSettings from './ProfileSettings';
@@ -16,6 +17,7 @@ const Settings: React.FC<SettingsProps> = ({ initialTab = 'profile' }) => {
     { id: 'profile', label: 'Perfil', icon: User },
     { id: 'categories', label: 'Categorias', icon: Tag },
     { id: 'bank-accounts', label: 'Contas Bancárias', icon: Banknote },
+    { id: 'moves', label: 'Tipos de movimentação', icon: Tag },
     { id: 'password', label: 'Senha', icon: Lock },
   ];
 
@@ -27,6 +29,7 @@ const Settings: React.FC<SettingsProps> = ({ initialTab = 'profile' }) => {
         return <CategorySettings />;
       case 'bank-accounts':
         return <BankAccountsSettings />;
+      case 'moves': return <MovementTypes />;
       case 'password':
         return <PasswordSettings />;
       default:

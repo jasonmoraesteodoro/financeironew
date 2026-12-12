@@ -137,7 +137,7 @@ const InvestmentAnalytics: React.FC = () => {
   };
 
   const getDisplayTitle = (transaction: Transaction) => {
-    return transaction.observation || 'Investimento';
+    return transaction.observation || 'Saldo';
   };
 
   const sortDetailedTransactions = (transactions: Transaction[]) => {
@@ -180,7 +180,7 @@ const InvestmentAnalytics: React.FC = () => {
   };
 
   const handleDeleteTransaction = (id: string) => {
-    if (window.confirm('Tem certeza que deseja excluir este investimento?')) {
+    if (window.confirm('Tem certeza que deseja excluir este saldo?')) {
       deleteTransaction(id);
     }
   };
@@ -442,14 +442,14 @@ const InvestmentAnalytics: React.FC = () => {
         </div>
       </div>
 
-      {/* Seção de Investimentos Detalhados */}
+      {/* Seção de Saldos registrados */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <div className="mb-6">
-          <h3 className="text-lg font-semibold text-gray-900">Investimentos Detalhados</h3>
-          <p className="text-sm text-gray-600">Lista completa dos investimentos filtrados</p>
+          <h3 className="text-lg font-semibold text-gray-900">Saldos registrados</h3>
+          <p className="text-sm text-gray-600">Lista completa dos saldos filtrados</p>
         </div>
 
-        {/* Lista de Investimentos Filtrados */}
+        {/* Lista de Saldos Filtrados */}
         <div className="space-y-6">
           {filteredTransactions.length === 0 ? (
             <div className="text-center py-8">
@@ -457,24 +457,24 @@ const InvestmentAnalytics: React.FC = () => {
                 <Banknote className="w-8 h-8 text-blue-600" />
               </div>
               <h4 className="text-lg font-semibold text-gray-900 mb-2">
-                Nenhum investimento encontrado
+                Nenhum saldo encontrado
               </h4>
               <p className="text-gray-500 mb-4">
-                Não há investimentos para os filtros selecionados
+                Não há saldos para os filtros selecionados
               </p>
             </div>
           ) : (
             <>
               <div className="flex items-center justify-between mb-6">
                 <p className="text-sm text-gray-600">
-                  {filteredTransactions.length} investimento(s) encontrado(s) - Total: {' '}
+                  {filteredTransactions.length} saldo(s) encontrado(s) - Total: {' '}
                   <span className={`font-semibold whitespace-nowrap ${netBalance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                     {formatInvestmentCurrency(filteredTransactions.reduce((sum, t) => sum + t.amount, 0))}
                   </span>
                 </p>
               </div>
 
-              {/* Investimentos agrupados por mês */}
+              {/* Saldos agrupados por mês */}
               {groupedTransactions.map((monthGroup) => (
                 <div key={monthGroup.monthKey} className="space-y-3">
                   {/* Cabeçalho do mês */}
@@ -484,7 +484,7 @@ const InvestmentAnalytics: React.FC = () => {
                     </h4>
                     <div className="text-right">
                       <span className={`text-sm ${monthGroup.total >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
-                        {monthGroup.transactions.length} investimento(s)
+                        {monthGroup.transactions.length} saldo(s)
                       </span>
                       <div className={`font-bold whitespace-nowrap ${monthGroup.total >= 0 ? 'text-green-700' : 'text-red-700'}`}>
                         {formatInvestmentCurrency(monthGroup.total)}
@@ -492,7 +492,7 @@ const InvestmentAnalytics: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Tabela de Investimentos do mês */}
+                  {/* Tabela de Saldos do mês */}
                   <div className="overflow-x-auto">
                     <table className="w-full bg-white border border-gray-200 rounded-lg shadow-sm">
                       <thead className="bg-gray-50">
