@@ -24,7 +24,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, isMobile, on
     { id: 'dashboard', label: 'Dashboard', icon: Home },
     { id: 'income', label: 'Receitas', icon: TrendingUp },
     { id: 'expenses', label: 'Despesas', icon: TrendingDown },
-    { id: 'investments', label: 'Bancos e Investimentos', icon: Banknote },
+    { id: 'investments', label: 'Bancos e Invest.', icon: Banknote },
     { id: 'reports', label: 'Relatórios', icon: BarChart3 },
     { id: 'settings', label: 'Configurações', icon: Settings },
   ];
@@ -55,7 +55,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, isMobile, on
               <li key={item.id}>
                 <button
                   onClick={() => handleMenuClick(item.id)}
-                  className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
+                  className={`w-full text-left whitespace-nowrap flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
                     activeTab === item.id
                       ? 'bg-blue-50 text-blue-700 border border-blue-200'
                       : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'

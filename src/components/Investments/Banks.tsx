@@ -1,5 +1,5 @@
 import { useState, FormEvent } from 'react';
-import { Edit2, Trash2, Plus } from 'lucide-react';
+import { Edit2, Trash2, Plus, FileCheck2, FileX2 } from 'lucide-react';
 import InvestmentList from './InvestmentList';
 import { useFinance } from '../../contexts/FinanceContext';
 import { defaults, impactLabel, useRows, Movement } from '../../utils/movements';
@@ -84,7 +84,13 @@ function Movements(){
         <div className="flex-1 min-w-[160px] break-words"><strong>{m.kind}</strong>
           <p className="text-gray-600">{formatDate(m.date)} · {bank(m.bank_id)}</p>{m.note}</div>
         <div className={m.impact>0?'text-green-700':m.impact<0?'text-red-700':'text-gray-500'}>{impactLabel(m.impact)} · {formatCurrency(m.amount)}</div>
-        <label><input type="checkbox" disabled={busy} checked={m.include_in_report} onChange={e=>write(m.id,{include_in_report:e.target.checked})}/> Incluir na DRE</label>
+        <button type="button" aria-label="Incluir na DRE" aria-pressed={m.include_in_report}
+          title={m.include_in_report ? 'Incluída na DRE. Clique para retirar' : 'Fora da DRE. Clique para incluir'}
+          disabled={busy} onClick={() => write(m.id, {include_in_report: !m.include_in_report})}
+          className={`rounded-lg p-1.5 transition-colors disabled:opacity-50 ${m.include_in_report
+            ? 'text-green-600 hover:bg-green-100' : 'text-gray-500 hover:bg-gray-100'}`}>
+          {m.include_in_report ? <FileCheck2 size={16} aria-hidden="true"/> : <FileX2 size={16} aria-hidden="true"/>}
+        </button>
         <button aria-label="Editar movimentação" disabled={busy} onClick={()=>setDraft(m)}><Edit2 size={17}/></button>
         <button aria-label="Excluir movimentação" disabled={busy} onClick={()=>confirm('Excluir esta movimentação?')&&write(m.id,null)}><Trash2 size={17}/></button>
       </div>)}

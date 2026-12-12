@@ -63,7 +63,7 @@ export default function Dre() {
     const final = values === data.closing;
     const start = values === data.opening;
     const Icon = key && open.has(key) ? MinusSquare : PlusSquare;
-    const shade = final ? 'bg-slate-100' : depth === 2 ? 'bg-slate-50' : 'bg-white';
+    const shade = final ? 'bg-[#D1FAE5]' : depth === 2 ? 'bg-slate-50' : 'bg-white';
     const tone = depth ? 'text-gray-600 font-normal' : group === 'income' ? 'text-green-700' : group === 'expense' ? 'text-red-700' : 'text-slate-800';
     const base = group && data[group];
     return <tr data-depth={depth} className={shade + (depth ? ' font-normal' : ' font-semibold')}>
@@ -74,7 +74,7 @@ export default function Dre() {
       </th>
       {[...values.slice(0, through), period(values)].map((n, i) => {
         const color = n === 0 ? 'text-gray-400' : n < 0 ? 'text-red-700' : start ? 'text-blue-900' : 'text-green-700';
-        const bg = final && n ? (n < 0 ? 'bg-red-50' : 'bg-green-50') : '';
+        const bg = i === through ? 'border-[#b9e7d7]' + (final ? '' : ' bg-[#ECFDF5]') : '';
         const total = base && (i === through ? period(base) : base[i]);
         return <Fragment key={i}>
           <td className={`px-3 py-3 whitespace-nowrap ${color} ${bg} ${i === through ? 'border-l font-bold' : ''}`}>{format(n)}</td>
@@ -141,19 +141,20 @@ export default function Dre() {
     <p className="text-xs text-slate-600">Clique no mês ou no total para ordenar por valor. {shares && 'Cada percentual usa o total de receitas ou despesas da coluna, inclusive nas subcategorias.'}</p>
     <div className="max-h-[65vh] overflow-auto rounded-xl border bg-white shadow-sm" tabIndex={0}>
       <table aria-label="DRE Gerencial" className="w-full text-right text-sm tabular-nums">
-        <thead className="sticky top-0 z-10 bg-[#073e33] text-white">
-          <tr><th className="sticky left-0 min-w-[145px] bg-[#073e33] p-3 text-left sm:min-w-[205px]">Descrição</th>
+        <thead className="sticky top-0 z-10 bg-[#147D64] text-white">
+          <tr><th className="sticky left-0 min-w-[145px] bg-[#147D64] p-3 text-left sm:min-w-[205px]">Descrição</th>
           {columns.map((h,i) => {
+            const headerBg = i === through ? 'bg-[#109879]' : 'bg-[#147D64]';
             const index = i === through ? -1 : i;
             const active = order !== 'az' && column === index;
             return <Fragment key={h}>
-              <th scope="col" aria-sort={active ? order === 'desc' ? 'descending' : 'ascending' : 'none'}>
-                <button className="p-3 w-full min-w-[108px] text-right whitespace-nowrap hover:bg-slate-700" onClick={() => {
+              <th scope="col" className={headerBg} aria-sort={active ? order === 'desc' ? 'descending' : 'ascending' : 'none'}>
+                <button className="p-3 w-full min-w-[108px] text-right whitespace-nowrap hover:bg-black/10" onClick={() => {
                   setColumn(index);
                   setOrder(active && order === 'desc' ? 'asc' : 'desc');
                 }}>{h} {active ? order === 'desc' ? '↓' : '↑' : '↕'}</button>
               </th>
-              {shares && <th scope="col" className="pr-3 text-slate-300" aria-label={'Participação em ' + h}>%</th>}
+              {shares && <th scope="col" className={headerBg + ' pr-3 text-white'} aria-label={'Participação em ' + h}>%</th>}
             </Fragment>;
           })}</tr>
         </thead>

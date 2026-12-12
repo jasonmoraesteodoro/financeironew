@@ -24,23 +24,23 @@ export async function exportDre(rows:Line[], columns:string[], year:number, mont
     head:[head],body:rows.map(r=>r.cells.length===1?[{content:r.cells[0],colSpan:head.length}]:r.cells),
     theme:'plain',margin:{left:24,right:24,top:82,bottom:52},rowPageBreak:'avoid',
     styles:{font:'helvetica',fontSize:9,halign:'right',valign:'middle',cellPadding:3,minCellHeight:26},
-    headStyles:{fillColor:dark,textColor:'#ffffff',fontStyle:'bold'},
+    headStyles:{fillColor:'#147D64',textColor:'#ffffff',fontStyle:'bold'},
     columnStyles:Object.fromEntries(widths.map((cellWidth,i)=>[i,{cellWidth}])),
     didParseCell({cell,column,row,section}){
       const i=column.index, style=cell.styles;
       const last=i>=head.length-(shares?2:1);
       if(!i)style.halign='left';
       if(section==='head'){
-        if(last)style.fillColor=green;
+        if(last)style.fillColor='#109879';
         return;
       }
       const {depth,cells}=rows[row.index];
       const title=cells[0], text=cells[i]||'';
       const final=row.index===rows.length-1;
       if(!depth||last)style.fontStyle='bold';
-      style.fillColor=final?(last?green:dark):depth===2?'#f4f8f7':depth?'#ffffff':
+      style.fillColor=final?'#D1FAE5':last?'#ECFDF5':depth===2?'#f4f8f7':depth?'#ffffff':
         title==='Receitas'?'#def5e9':title==='Despesas'?'#fdecea':'#eaf2f0';
-      style.textColor=final?'#ffffff':isPercent(i)?gray:!i?
+      style.textColor=isPercent(i)?gray:!i?
         (depth?gray:title==='Receitas'?green:title==='Despesas'?red:dark):
         text.startsWith('(')?red:text==='0,00'?gray:row.index===0?dark:green;
       style.lineWidth={bottom:0.4,left:last&&!isPercent(i)?0.5:0};
