@@ -1,3 +1,5 @@
+import ImportReportFlags from './ImportReportFlags';
+import Dre from "./Dre";
 import React, { useState } from 'react';
 import { Calendar, TrendingUp, TrendingDown, BarChart3 } from 'lucide-react';
 import { useFinance } from '../../contexts/FinanceContext';
@@ -6,7 +8,9 @@ import MonthlyChart from '../Dashboard/MonthlyChart';
 import InvestmentStatement from './InvestmentStatement';
 
 const Reports: React.FC = () => {
-  const { getReport, categories, transactions, bankAccounts } = useFinance();
+  const [dre, setDre] = useState(false);
+  const { getReport: calculate, transactions, bankAccounts, localReportFlags } = useFinance();
+  const getReport = (year: string, month: string | number) => calculate(year, month, 'reports');
   const [selectedYear, setSelectedYear] = useState<string>(String(new Date().getFullYear()));
   const [selectedMonth, setSelectedMonth] = useState<string>(String(new Date().getMonth() + 1));
 
@@ -32,6 +36,17 @@ const Reports: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <ImportReportFlags />
+      {localReportFlags && (
+        <p className="text-sm text-gray-600">As opções de inclusão de receitas e despesas neste relatório ficam salvas apenas neste navegador.</p>
+      )}
+      <nav aria-label="Relatórios financeiros" className="flex gap-2 border-b text-sm font-semibold">
+        {["Visão Geral", "DRE Gerencial"].map((label, i) => (
+          <button key={label} aria-pressed={dre === Boolean(i)} onClick={() => setDre(Boolean(i))}
+            className="border-b-2 border-transparent px-4 pb-3 text-gray-600 aria-pressed:border-blue-600 aria-pressed:text-blue-700">{label}</button>
+        ))}
+      </nav>
+      {dre ? <Dre /> : <>
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -138,7 +153,7 @@ const Reports: React.FC = () => {
       {/* Charts and Reports */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Monthly Report Chart */}
-        <MonthlyChart monthlyReport={report} categories={categories} />
+        <MonthlyChart monthlyReport={report} />
         
         {/* Investment Statement */}
         <InvestmentStatement monthlyReport={report} bankAccounts={bankAccounts} />
@@ -307,6 +322,7 @@ const Reports: React.FC = () => {
           </div>
         </div>
       )}
+      </>}
     </div>
   );
 };

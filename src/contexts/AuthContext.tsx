@@ -12,7 +12,7 @@ interface AuthContextType {
   updateProfile: (userData: { name?: string }) => Promise<{ error?: string }>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<boolean>;
   sendPasswordResetEmail: (email: string) => Promise<{ error?: string }>;
-  updateUserPassword: (newPassword: string) => Promise<{ error?: string }>;
+  updateUserPassword: (newPassword: string, accessToken?: string, refreshToken?: string) => Promise<{ error?: string }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -41,7 +41,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Listen for auth changes
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);

@@ -6,7 +6,7 @@ import { formatInvestmentCurrency, formatDate, generateMonths, getAvailableYears
 import InvestmentForm from './InvestmentForm';
 
 const InvestmentAnalytics: React.FC = () => {
-  const { transactions, categories, bankAccounts, deleteTransaction } = useFinance();
+  const { transactions, bankAccounts, deleteTransaction } = useFinance();
   const [selectedFilterYear, setSelectedFilterYear] = useState('all');
   const [selectedFilterMonth, setSelectedFilterMonth] = useState('all');
   const [selectedFilterBank, setSelectedFilterBank] = useState('');
@@ -172,11 +172,6 @@ const InvestmentAnalytics: React.FC = () => {
     if (!bankAccountId) return 'Conta não especificada';
     const bank = bankAccounts.find(b => b.id === bankAccountId);
     return bank ? `${bank.bankName} - ****${bank.accountNumber.slice(-4)}` : 'Conta não encontrada';
-  };
-
-  const getCategoryName = (categoryId: string) => {
-    const category = categories.find(c => c.id === categoryId);
-    return category?.name || 'Categoria não encontrada';
   };
 
   const handleEditTransaction = (transaction: Transaction) => {

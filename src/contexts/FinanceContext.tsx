@@ -4,7 +4,15 @@ import { useAuth } from './AuthContext';
 import { Transaction, Category, SubCategory, MonthlyReport, BankAccount } from '../types';
 import { uploadReceipt, deleteReceipt } from '../utils/storage';
 
+// Compatibility with projects that have not yet applied the report migration.
+function saveLocalFlag(userId: string, id: string, included: boolean) {
+  const key = `report-excluded:${userId}:${id}`;
+  if (included) localStorage.removeItem(key);
+  else localStorage.setItem(key, '1');
+}
+
 interface FinanceContextType {
+  localReportFlags: boolean;
   transactions: Transaction[];
   categories: Category[];
   subcategories: SubCategory[];
@@ -22,7 +30,7 @@ interface FinanceContextType {
   addBankAccount: (bankAccount: Omit<BankAccount, 'id' | 'userId' | 'createdAt'>) => Promise<void>;
   updateBankAccount: (id: string, bankAccount: Partial<BankAccount>) => Promise<void>;
   deleteBankAccount: (id: string) => Promise<void>;
-  getReport: (yearFilter: string | number, monthFilter: string | number) => MonthlyReport;
+  getReport: (yearFilter: string | number, monthFilter: string | number, scope?: 'dashboard' | 'reports') => MonthlyReport;
 }
 
 const FinanceContext = createContext<FinanceContextType | undefined>(undefined);
@@ -37,6 +45,7 @@ export const useFinance = () => {
 
 export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
+  const [localReportFlags, setLocalReportFlags] = useState(false);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [subcategories, setSubcategories] = useState<SubCategory[]>([]);
@@ -75,11 +84,20 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
           .select('*')
           .eq('user_id', user.id)
           .order('name'),
-        supabase
-          .from('transactions')
-          .select('id, type, amount, category_id, subcategory_id, bank_account_id, date, paid, received, observation, attachment_url, user_id')
-          .eq('user_id', user.id)
-          .order('date', { ascending: false }),
+        (async () => {
+          // The opening balance requires the full history, including older pages.
+          const page = (offset: number) => supabase.from('transactions').select('*', { count: 'exact' })
+            .eq('user_id', user.id).order('date', { ascending: false }).order('id').range(offset, offset + 999);
+          const result = await page(0);
+          if (result.error) throw result.error;
+          while (result.data.length < (result.count ?? 0)) {
+            const next = await page(result.data.length);
+            if (next.error) throw next.error;
+            if (!next.data.length) throw new Error('Histórico incompleto');
+            result.data.push(...next.data);
+          }
+          return result;
+        })(),
         supabase
           .from('bank_accounts')
           .select('*')
@@ -108,6 +126,14 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         type: sub.type,
       }));
 
+      const first = transactionsResult.data[0];
+      let localOnly = first && !('include_in_report' in first);
+      if (!first) {
+        const { error } = await supabase.from('transactions').select('include_in_report').limit(0);
+        if (error && error.code !== '42703' && error.code !== 'PGRST204') throw error;
+        localOnly = !!error;
+      }
+      setLocalReportFlags(localOnly);
       const transformedTransactions = transactionsResult.data.map(trans => ({
         id: trans.id,
         type: trans.type,
@@ -118,6 +144,9 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         date: trans.date,
         paid: trans.paid,
         received: trans.received,
+        includeInReport: localOnly
+          ? localStorage.getItem(`report-excluded:${user.id}:${trans.id}`) !== '1'
+          : trans.include_in_report !== false,
         observation: trans.observation,
         attachmentUrl: trans.attachment_url || undefined,
       }));
@@ -169,6 +198,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         date: transaction.date,
         paid: transaction.paid || false,
         received: transaction.received || false,
+        ...(!localReportFlags && { include_in_report: transaction.includeInReport ?? true }),
         observation: transaction.observation || null,
         attachment_url: attachmentUrl,
         user_id: user.id,
@@ -183,6 +213,14 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       throw error;
     }
 
+    if (localReportFlags && transaction.includeInReport === false) {
+      try {
+        saveLocalFlag(user.id, data.id, false);
+      } catch {
+        alert('Lançamento salvo. Não foi possível guardar a opção do relatório neste navegador.');
+        transaction = { ...transaction, includeInReport: true };
+      }
+    }
     const newTransaction: Transaction = {
       id: data.id,
       type: data.type,
@@ -193,6 +231,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       date: data.date,
       paid: data.paid,
       received: data.received,
+      includeInReport: transaction.includeInReport ?? true,
       observation: data.observation,
       attachmentUrl: data.attachment_url || undefined,
     };
@@ -235,19 +274,27 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (transaction.observation !== undefined) updateData.observation = transaction.observation || null;
     if (newAttachmentUrl !== undefined) updateData.attachment_url = newAttachmentUrl;
 
-    const { error } = await supabase
-      .from('transactions')
-      .update(updateData)
-      .eq('id', id)
-      .eq('user_id', user.id);
-
-    if (error) {
-      if (newAttachmentUrl && file) {
-        await deleteReceipt(newAttachmentUrl);
+    const flag = transaction.includeInReport;
+    if (!localReportFlags && flag !== undefined) updateData.include_in_report = flag;
+    if (Object.keys(updateData).length) {
+      const { error } = await supabase.from('transactions')
+        .update(updateData).eq('id', id).eq('user_id', user.id).select('id').single();
+      if (error) {
+        if (newAttachmentUrl && file) await deleteReceipt(newAttachmentUrl);
+        throw error;
       }
-      throw error;
+    }
+    if (localReportFlags && flag !== undefined && flag !== currentTransaction?.includeInReport) {
+      try {
+        saveLocalFlag(user.id, id, flag);
+      } catch (error) {
+        if (!Object.keys(updateData).length) throw error;
+        alert('Lançamento atualizado. Não foi possível guardar a opção do relatório neste navegador.');
+        transaction = { ...transaction, includeInReport: currentTransaction?.includeInReport };
+      }
     }
 
+    if (!localReportFlags && flag !== undefined) saveLocalFlag(user.id, id, true);
     const updatedTransaction = {
       ...transaction,
       ...(newAttachmentUrl !== undefined && { attachmentUrl: newAttachmentUrl || undefined })
@@ -466,8 +513,10 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setBankAccounts(prev => prev.filter(account => account.id !== id));
   };
 
-  const getReport = (yearFilter: string | number, monthFilter: string | number): MonthlyReport => {
-    let filteredTransactions = transactions;
+  const getReport = (yearFilter: string | number, monthFilter: string | number, scope = 'dashboard'): MonthlyReport => {
+    let filteredTransactions = scope === 'reports'
+      ? transactions.filter(t => t.type === 'investment' || t.includeInReport !== false)
+      : transactions;
     
     if (yearFilter !== 'all') {
       filteredTransactions = filteredTransactions.filter(t => {
@@ -541,6 +590,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   return (
     <FinanceContext.Provider value={{
       transactions,
+      localReportFlags,
       categories,
       subcategories,
       bankAccounts,

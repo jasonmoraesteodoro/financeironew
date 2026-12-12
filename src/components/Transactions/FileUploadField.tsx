@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Upload, File, X, Eye } from 'lucide-react';
-import { validateFile, isImageFile, isPdfFile } from '../../utils/storage';
+import { validateFile, isImageFile } from '../../utils/storage';
 
 interface FileUploadFieldProps {
   file: File | null;

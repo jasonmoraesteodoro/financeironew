@@ -1,14 +1,13 @@
 import React from 'react';
 import { BarChart3 } from 'lucide-react';
-import { MonthlyReport, Category } from '../../types';
+import { MonthlyReport } from '../../types';
 import { formatCurrency } from '../../utils/formatters';
 
 interface MonthlyChartProps {
   monthlyReport: MonthlyReport;
-  categories: Category[];
 }
 
-const MonthlyChart: React.FC<MonthlyChartProps> = ({ monthlyReport, categories }) => {
+const MonthlyChart: React.FC<MonthlyChartProps> = ({ monthlyReport }) => {
   const renderCategoryBars = (data: { [category: string]: number }, type: 'income' | 'expense') => {
     const entries = Object.entries(data);
     const totalAmount = entries.reduce((sum, [, amount]) => sum + amount, 0);

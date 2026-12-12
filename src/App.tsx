@@ -112,7 +112,7 @@ const AppContent: React.FC = () => {
         </div>
 
         {/* Main Content */}
-        <div className="flex-1 lg:ml-64">
+        <div className="flex-1 min-w-0 lg:ml-64">
           <Header
             title={getTabTitle()}
             showMobileMenu={showMobileMenu}

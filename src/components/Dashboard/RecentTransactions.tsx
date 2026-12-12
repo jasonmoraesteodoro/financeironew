@@ -50,8 +50,10 @@ const RecentTransactions: React.FC<RecentTransactionsProps> = ({ transactions, c
                 )}
               </div>
               <div>
-                <p className="font-medium text-gray-900 text-sm">{transaction.description}</p>
-                <p className="text-xs text-gray-500">{getCategoryName(transaction.category)}</p>
+                <p className="font-medium text-gray-900 text-sm">{transaction.observation || getCategoryName(transaction.category)}</p>
+                {transaction.observation && (
+                  <p className="text-xs text-gray-500">{getCategoryName(transaction.category)}</p>
+                )}
                 <p className="text-xs text-gray-400">{formatDate(transaction.date)}</p>
               </div>
             </div>

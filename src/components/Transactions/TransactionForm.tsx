@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useFinance } from '../../contexts/FinanceContext';
 import { Transaction } from '../../types';
 import { FileUploadField } from './FileUploadField';
 
 interface TransactionFormProps {
   type: 'income' | 'expense';
-  transaction?: Transaction;
+  transaction?: Transaction | null;
   onClose: () => void;
   onSave: () => void;
   defaultDate?: string;
@@ -21,13 +21,14 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
   defaultDate, 
   defaultCategory 
 }) => {
-  const { categories, subcategories, addTransaction, updateTransaction } = useFinance();
+  const { localReportFlags, categories, subcategories, addTransaction, updateTransaction } = useFinance();
   
   const [formData, setFormData] = useState({
     amount: transaction?.amount?.toFixed(2) || '',
     category: transaction?.category || defaultCategory || '',
     subCategory: transaction?.subCategory || '',
     date: transaction?.date || defaultDate || new Date().toISOString().split('T')[0],
+    includeInReport: transaction?.includeInReport ?? true,
     paid: transaction?.paid || false,
     received: transaction?.received || false,
     observation: transaction?.observation || '',
@@ -54,6 +55,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
       category: formData.category,
       ...(formData.subCategory && { subCategory: formData.subCategory }),
       date: formData.date,
+      includeInReport: formData.includeInReport,
       ...(type === 'expense' && { paid: formData.paid }),
       ...(type === 'income' && { received: formData.received }),
       ...(formData.observation && { observation: formData.observation }),
@@ -207,34 +209,22 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
             onRemoveExisting={handleRemoveExisting}
           />
 
-          {type === 'expense' && (
-            <div className="flex items-center">
-              <input
-                type="checkbox"
-                id="paid"
-                checked={formData.paid}
-                onChange={(e) => handleInputChange('paid', e.target.checked)}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-              />
-              <label htmlFor="paid" className="ml-2 text-sm text-gray-700">
-                Já foi pago
-              </label>
-            </div>
-          )}
-
-          {type === 'income' && (
-            <div className="flex items-center">
-              <input
-                type="checkbox"
-                id="received"
-                checked={formData.received}
-                onChange={(e) => handleInputChange('received', e.target.checked)}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-              />
-              <label htmlFor="received" className="ml-2 text-sm text-gray-700">
-                Já foi recebido
-              </label>
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-gray-700">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" className="w-4 h-4 accent-blue-600"
+                checked={type === 'expense' ? formData.paid : formData.received}
+                onChange={e => handleInputChange(type === 'expense' ? 'paid' : 'received', e.target.checked)} />
+              {type === 'expense' ? 'Já foi pago' : 'Já foi recebido'}
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" className="w-4 h-4 accent-blue-600"
+                checked={formData.includeInReport}
+                onChange={e => handleInputChange('includeInReport', e.target.checked)} />
+              Incluir no relatório
+            </label>
+          </div>
+          {localReportFlags && (
+            <p className="text-xs text-gray-500">A inclusão no relatório é salva apenas neste navegador.</p>
           )}
 
           <div className="flex space-x-3 pt-4">
