@@ -21,34 +21,18 @@ const TransactionsToPay: React.FC<TransactionsToPayProps> = ({ transactions, cat
     return subcategories.find(sc => sc.id === subCategoryId)?.name || null;
   };
 
-  // Filter unpaid expenses and sort by date (oldest first)
-  const unpaidExpenses = transactions
-    .filter(t => {
-      if (t.type !== 'expense' || t.paid) return false;
-
-      const transactionDate = new Date(t.date);
-      const transactionYear = transactionDate.getFullYear();
-      const transactionMonth = transactionDate.getMonth();
-
-      const isAllYears = selectedYear === 'all';
-      const isAllMonths = selectedMonth === 'all';
-      const selectedYearNum = Number(selectedYear);
-      const monthIndex = Number(selectedMonth) - 1;
-
-      // Check year filter
-      if (!isAllYears && transactionYear !== selectedYearNum) {
-        return false;
-      }
-
-      // Check month filter
-      if (!isAllMonths && transactionMonth !== monthIndex) {
-        return false;
-      }
-
-      return true;
-    })
+  // Compare calendar dates in the same YYYY-MM-DD format as the stored due dates.
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const allFilteredUnpaid = transactions.filter(t => {
+    if (t.type !== 'expense' || t.paid) return false;
+    const [year, month] = t.date.split('-').map(Number);
+    return (selectedYear === 'all' || year === Number(selectedYear)) &&
+      (selectedMonth === 'all' || month === Number(selectedMonth));
+  });
+  const unpaidExpenses = allFilteredUnpaid
     .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, 5); // Show only first 5
+    .slice(0, 5);
 
   if (unpaidExpenses.length === 0) {
     return (
@@ -76,10 +60,7 @@ const TransactionsToPay: React.FC<TransactionsToPayProps> = ({ transactions, cat
       </div>
       <div className="space-y-4">
         {unpaidExpenses.map((transaction) => {
-          // Get today's date in YYYY-MM-DD format without timezone conversion
-          const today = new Date();
-          const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-          const isOverdue = transaction.date < today;
+          const isOverdue = transaction.date < todayStr;
           
           return (
             <div key={transaction.id} className={`flex items-center justify-between p-3 rounded-lg border transition-colors ${
@@ -128,40 +109,13 @@ const TransactionsToPay: React.FC<TransactionsToPayProps> = ({ transactions, cat
         })}
       </div>
       
-      {(() => {
-        const isAllYears = selectedYear === 'all';
-        const isAllMonths = selectedMonth === 'all';
-        const selectedYearNum = Number(selectedYear);
-        const monthIndex = Number(selectedMonth) - 1;
-
-        const allFilteredUnpaid = transactions.filter(t => {
-          if (t.type !== 'expense' || t.paid) return false;
-
-          const transactionDate = new Date(t.date);
-          const transactionYear = transactionDate.getFullYear();
-          const transactionMonth = transactionDate.getMonth();
-
-          // Check year filter
-          if (!isAllYears && transactionYear !== selectedYearNum) {
-            return false;
-          }
-
-          // Check month filter
-          if (!isAllMonths && transactionMonth !== monthIndex) {
-            return false;
-          }
-
-          return true;
-        });
-
-        return allFilteredUnpaid.length > 5 && (
-          <div className="mt-4 pt-4 border-t border-gray-200">
-            <p className="text-sm text-gray-500 text-center">
-              E mais {allFilteredUnpaid.length - 5} transação(ões) pendente(s)
-            </p>
-          </div>
-        );
-      })()}
+      {allFilteredUnpaid.length > 5 && (
+        <div className="mt-4 pt-4 border-t border-gray-200">
+          <p className="text-sm text-gray-500 text-center">
+            E mais {allFilteredUnpaid.length - 5} transação(ões) pendente(s)
+          </p>
+        </div>
+      )}
     </div>
   );
 };

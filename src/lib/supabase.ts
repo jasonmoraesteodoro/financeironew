@@ -75,6 +75,7 @@ export type Database = {
           bank_account_id: string | null
           date: string
           paid: boolean
+          include_in_report: boolean
           observation: string | null
           user_id: string
           created_at: string
@@ -88,6 +89,7 @@ export type Database = {
           bank_account_id?: string | null
           date: string
           paid?: boolean
+          include_in_report?: boolean
           observation?: string | null
           user_id: string
           created_at?: string
@@ -101,6 +103,7 @@ export type Database = {
           bank_account_id?: string | null
           date?: string
           paid?: boolean
+          include_in_report?: boolean
           observation?: string | null
           user_id?: string
           created_at?: string

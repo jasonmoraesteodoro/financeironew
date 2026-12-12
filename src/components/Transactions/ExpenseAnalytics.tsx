@@ -1,3 +1,4 @@
+import ReportToggle from './ReportToggle';
 import React, { useState } from 'react';
 import { TrendingDown, CreditCard as Edit2, Trash2, ChevronDown, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, Check, X, Copy, Paperclip, Eye, Download, X as CloseIcon } from 'lucide-react';
 import { useFinance } from '../../contexts/FinanceContext';
@@ -176,23 +177,6 @@ const ExpenseAnalytics: React.FC = () => {
     return getCategoryName(transaction.category);
   };
 
-  const getDisplaySubtitle = (transaction: Transaction) => {
-    const categoryName = getCategoryName(transaction.category);
-    const subCategoryName = getSubCategoryName(transaction.subCategory);
-    const observation = transaction.observation;
-
-    const parts = [];
-
-    if (subCategoryName) {
-      parts.push(categoryName);
-    }
-
-    if (observation) {
-      parts.push(observation);
-    }
-
-    return parts.join(' • ');
-  };
 
   const sortDetailedTransactions = (transactions: Transaction[]) => {
     return [...transactions].sort((a, b) => {
@@ -252,10 +236,6 @@ const ExpenseAnalytics: React.FC = () => {
     }
   };
 
-  const handleNewTransaction = () => {
-    setEditingTransaction(null);
-    setShowTransactionForm(true);
-  };
 
   const handleCloseForm = () => {
     setShowTransactionForm(false);
@@ -696,6 +676,7 @@ const ExpenseAnalytics: React.FC = () => {
                                     <X className="w-4 h-4" />
                                   </button>
                                 )}
+                                <ReportToggle transaction={transaction} />
                                 <button
                                   onClick={() => handleDuplicateTransaction(transaction)}
                                   className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"

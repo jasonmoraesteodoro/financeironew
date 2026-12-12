@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Plus, Edit2, Trash2, CreditCard, Banknote } from 'lucide-react';
 import { useFinance } from '../../contexts/FinanceContext';
 import { BankAccount } from '../../types';
-import { formatCurrency } from '../../utils/formatters';
 import BankAccountForm from './BankAccountForm';
 
 const BankAccountsSettings: React.FC = () => {

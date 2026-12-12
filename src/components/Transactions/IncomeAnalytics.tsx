@@ -1,3 +1,4 @@
+import ReportToggle from './ReportToggle';
 import React, { useState } from 'react';
 import { TrendingUp, Edit2, Trash2, ChevronDown, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, Copy, Check, X, Paperclip, Eye, Download } from 'lucide-react';
 import { useFinance } from '../../contexts/FinanceContext';
@@ -39,24 +40,6 @@ const IncomeAnalytics: React.FC = () => {
   };
 
   const filteredTransactions = getFilteredTransactions();
-
-  // Calculate KPIs by category
-  const categoryKPIs = incomeCategories.map(category => {
-    const categoryTransactions = filteredTransactions.filter(t => t.category === category.id);
-    const total = categoryTransactions.reduce((sum, t) => sum + t.amount, 0);
-    const totalIncome = filteredTransactions.reduce((sum, t) => sum + t.amount, 0);
-    const percentage = totalIncome > 0 ? (total / totalIncome) * 100 : 0;
-    
-    return {
-      id: category.id,
-      name: category.name,
-      total,
-      percentage,
-      color: category.color
-    };
-  }).sort((a, b) => b.total - a.total);
-
-  const totalIncome = categoryKPIs.reduce((sum, kpi) => sum + kpi.total, 0);
 
   const months = generateMonths(selectedFilterYear === 'all' ? new Date().getFullYear() : Number(selectedFilterYear));
 
@@ -189,23 +172,6 @@ const IncomeAnalytics: React.FC = () => {
     return getCategoryName(transaction.category);
   };
 
-  const getDisplaySubtitle = (transaction: Transaction) => {
-    const categoryName = getCategoryName(transaction.category);
-    const subCategoryName = getSubCategoryName(transaction.subCategory);
-    const observation = transaction.observation;
-
-    const parts = [];
-
-    if (subCategoryName) {
-      parts.push(categoryName);
-    }
-
-    if (observation) {
-      parts.push(observation);
-    }
-
-    return parts.join(' • ');
-  };
 
   const sortDetailedTransactions = (transactions: Transaction[]) => {
     return [...transactions].sort((a, b) => {
@@ -282,10 +248,6 @@ const IncomeAnalytics: React.FC = () => {
     }
   };
 
-  const handleNewTransaction = () => {
-    setEditingTransaction(null);
-    setShowTransactionForm(true);
-  };
 
   const handleCloseForm = () => {
     setShowTransactionForm(false);
@@ -685,6 +647,7 @@ const IncomeAnalytics: React.FC = () => {
                                     <X className="w-4 h-4" />
                                   </button>
                                 )}
+                                <ReportToggle transaction={transaction} />
                                 <button
                                   onClick={() => handleDuplicateTransaction(transaction)}
                                   className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"

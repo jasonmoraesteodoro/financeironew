@@ -4,7 +4,7 @@ import { useFinance } from '../../contexts/FinanceContext';
 import { Transaction } from '../../types';
 
 interface InvestmentFormProps {
-  transaction?: Transaction;
+  transaction?: Transaction | null;
   onClose: () => void;
   onSave: () => void;
   defaultDate?: string;

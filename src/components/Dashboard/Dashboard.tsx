@@ -150,7 +150,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Monthly Chart */}
         <div className="lg:col-span-2">
-          <MonthlyChart monthlyReport={monthlyReport} categories={categories} />
+          <MonthlyChart monthlyReport={monthlyReport} />
         </div>
 
         {/* Transactions to Pay */}
