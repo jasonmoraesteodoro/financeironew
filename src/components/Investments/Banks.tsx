@@ -110,7 +110,15 @@ function Movements(){
         <label className="block">Observação<input className={field} value={draft.note} onChange={e=>setDraft({...draft,note:e.target.value})}/></label>
         <label className="block"><input type="checkbox" checked={draft.include_in_report} onChange={e=>setDraft({...draft,include_in_report:e.target.checked})}/> Incluir na DRE</label>
         {kind?.impact===0&&<p>Movimentações neutras não alteram o saldo nem aparecem na DRE.</p>}
-        <div className="flex justify-between"><button disabled={busy} type="button" onClick={()=>setDraft(null)}>Cancelar</button><button disabled={busy} className={action}>Salvar</button></div>
+        <div className="grid grid-cols-2 gap-3 pt-4">
+          <button type="button" disabled={busy} onClick={() => setDraft(null)}
+            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50">
+            Cancelar
+          </button>
+          <button type="submit" disabled={busy} className={`${action} justify-center font-medium transition-colors`}>
+            Salvar
+          </button>
+        </div>
       </form>
     </div>}
   </section>
