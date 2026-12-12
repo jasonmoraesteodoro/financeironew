@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, DollarSign, UserPlus, Mail, ArrowLeft } from 'lucide-react';
+import { Eye, EyeOff, UserPlus, Mail, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
 const LoginForm: React.FC = () => {
@@ -90,8 +90,8 @@ const LoginForm: React.FC = () => {
   // Forgot Password Form
   if (showForgotPassword) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+      <div className="min-h-screen bg-gradient-to-br from-[#daf6e9] via-[#f7faf7] to-[#ffebdc] flex items-center justify-center p-4">
+        <div className="bg-white border-t-4 border-[#fc6001] rounded-2xl shadow-xl p-8 w-full max-w-md">
           {/* Logo */}
           <div className="text-center mb-8">
             <div className="bg-blue-600 p-4 rounded-2xl mx-auto w-16 h-16 flex items-center justify-center mb-4">
@@ -154,15 +154,12 @@ const LoginForm: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+    <div className="min-h-screen bg-gradient-to-br from-[#daf6e9] via-[#f7faf7] to-[#ffebdc] flex items-center justify-center p-4">
+      <div className="bg-white border-t-4 border-[#fc6001] rounded-2xl shadow-xl p-8 w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="bg-blue-600 p-4 rounded-2xl mx-auto w-16 h-16 flex items-center justify-center mb-4">
-            <DollarSign className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900">My Finance</h1>
-          <p className="text-gray-600 mt-2">Gerencie suas finanças com facilidade</p>
+          <img src="/mandato.png" alt="" className="mx-auto w-16 mb-5" />
+          <h1 className="text-3xl font-bold tracking-tight text-[#073e33]">Mandato <span className="text-[#d04d00]">Hub</span> Financeiro</h1>
         </div>
 
         {/* Toggle between Sign In and Sign Up */}

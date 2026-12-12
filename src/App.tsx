@@ -7,7 +7,7 @@ import Sidebar from './components/Layout/Sidebar';
 import Header from './components/Layout/Header';
 import Dashboard from './components/Dashboard/Dashboard';
 import TransactionList from './components/Transactions/TransactionList';
-import InvestmentList from './components/Investments/InvestmentList';
+import InvestmentList from './components/Investments/Banks';
 import Reports from './components/Reports/Reports';
 import Settings from './components/Settings/Settings';
 
@@ -48,13 +48,13 @@ const AppContent: React.FC = () => {
       case 'expenses':
         return 'Despesas';
       case 'investments':
-        return 'Investimentos';
+        return 'Bancos e Investimentos';
       case 'reports':
         return 'Relatórios';
       case 'settings':
         return 'Configurações';
       default:
-        return 'My Finance';
+        return 'Mandato Hub Financeiro';
     }
   };
 

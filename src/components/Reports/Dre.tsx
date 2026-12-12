@@ -1,3 +1,4 @@
+import { useRows } from '../../utils/movements';
 import { Fragment, useState } from 'react';
 import { MinusSquare, PlusSquare } from 'lucide-react';
 import { useFinance } from '../../contexts/FinanceContext';
@@ -17,6 +18,8 @@ const control = 'rounded-lg border bg-white px-3 py-2 text-sm text-slate-700 dis
 
 export default function Dre() {
   const { transactions, categories, subcategories, loading } = useFinance();
+  const moves = useRows('cash_movements');
+  const [exporting, setExporting] = useState(false);
   const [year, setYear] = useState(2026);
   const [through, setThrough] = useState(12);
   const [shares, setShares] = useState(false);
@@ -24,14 +27,15 @@ export default function Dre() {
   const [order, setOrder] = useState('desc');
   const [column, setColumn] = useState(-1);
   const last = transactions.reduce((max, t) => t.type === 'investment' ? max :
-    Math.max(max, Number(t.date.slice(0, 4))), new Date().getFullYear());
-  const data = calculateDre(transactions, year, through);
+    Math.max(max, Number(t.date.slice(0, 4))), moves.rows.reduce((max,m) => Math.max(max, Number(m.date.slice(0,4))),new Date().getFullYear()));
+  const data = calculateDre(transactions, year, through, moves.rows);
   const names = new Map(categories.map(c => [c.id, c.name]));
   const subs = new Map(subcategories.map(s => [s.id, s.name]));
   const columns = [...headers.slice(0, through), through === 12 ? 'Total anual' : 'Total do período'];
-  const expandable = ['income','expense', ...[...data.children].filter(([, parts]) =>
+  const expandable = ['income','expense', ...(data.byKind.size ? ['movement'] : []), ...[...data.children].filter(([, parts]) =>
     parts.size > 1 || !parts.has('')).map(([key]) => key)];
-  if (loading) return <p>Carregando histórico…</p>;
+  if (moves.failed) return <button onClick={moves.retry}>Não foi possível carregar as movimentações. Tentar novamente</button>;
+  if (loading || moves.pending) return <p>Carregando histórico…</p>;
 
   function toggle(key: string) {
     const next = new Set(open);
@@ -62,7 +66,7 @@ export default function Dre() {
     const shade = final ? 'bg-slate-100' : depth === 2 ? 'bg-slate-50' : 'bg-white';
     const tone = depth ? 'text-gray-600 font-normal' : group === 'income' ? 'text-green-700' : group === 'expense' ? 'text-red-700' : 'text-slate-800';
     const base = group && data[group];
-    return <tr className={shade + (depth ? ' font-normal' : ' font-semibold')}>
+    return <tr data-depth={depth} className={shade + (depth ? ' font-normal' : ' font-semibold')}>
       <th scope="row" className={`sticky left-0 border-r p-3 text-left max-w-[220px] break-words ${shade} ${tone}`}>
         {key ? <button aria-expanded={open.has(key)} onClick={() => toggle(key)}
           className={`flex items-center gap-2 text-left py-1 ${depth ? 'pl-4' : ''}`}><Icon className="shrink-0" size={17}/>{label}</button>
@@ -99,7 +103,7 @@ export default function Dre() {
   return <section className="space-y-4">
     <div>
       <h3 className="text-lg font-semibold text-gray-900">DRE Gerencial</h3>
-      <p className="text-sm text-gray-600">Realizado em R$ · Receitas recebidas e despesas pagas marcadas para o relatório.</p>
+      <p className="text-sm text-gray-600">Realizado em R$ · Receitas recebidas, despesas pagas e movimentações incluídas na DRE.</p>
     </div>
     <div className="flex flex-wrap gap-2 items-end text-sm">
       <label className="grid gap-1">Ano<select aria-label="Ano da DRE" value={year} onChange={e => setYear(Number(e.target.value))} className={control}>
@@ -118,12 +122,27 @@ export default function Dre() {
       {[true, false].map(expand => <button key={String(expand)} className={control}
         disabled={expand ? expandable.every(k => open.has(k)) : !open.size}
         onClick={() => setOpen(new Set(expand ? expandable : []))}>{expand ? 'Expandir tudo' : 'Recolher tudo'}</button>)}
+      <button className="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700" disabled={exporting}
+        onClick={async () => {
+          const table = document.querySelector<HTMLTableElement>('table[aria-label="DRE Gerencial"]')!;
+          const rows = Array.from(table.tBodies[0].rows, r => ({
+            depth: Number(r.dataset.depth || 0),
+            cells: Array.from(r.cells, c => c.innerText.trim())
+          }));
+          setExporting(true);
+          try {
+            const {exportDre} = await import('./exportDre');
+            await exportDre(rows,columns,year,months[through-1],shares);
+          } catch {
+            alert('Não foi possível gerar o PDF. Tente novamente.');
+          } finally { setExporting(false); }
+        }}>{exporting ? 'Gerando PDF…' : 'Exportar PDF'}</button>
     </div>
     <p className="text-xs text-slate-600">Clique no mês ou no total para ordenar por valor. {shares && 'Cada percentual usa o total de receitas ou despesas da coluna, inclusive nas subcategorias.'}</p>
     <div className="max-h-[65vh] overflow-auto rounded-xl border bg-white shadow-sm" tabIndex={0}>
       <table aria-label="DRE Gerencial" className="w-full text-right text-sm tabular-nums">
-        <thead className="sticky top-0 z-10 bg-slate-800 text-white">
-          <tr><th className="sticky left-0 min-w-[145px] bg-slate-800 p-3 text-left sm:min-w-[205px]">Descrição</th>
+        <thead className="sticky top-0 z-10 bg-[#073e33] text-white">
+          <tr><th className="sticky left-0 min-w-[145px] bg-[#073e33] p-3 text-left sm:min-w-[205px]">Descrição</th>
           {columns.map((h,i) => {
             const index = i === through ? -1 : i;
             const active = order !== 'az' && column === index;
@@ -145,6 +164,9 @@ export default function Dre() {
           {row('Despesas', data.expense, 'expense', 0, 'expense')}
           {breakdown('expense')}
           {row('Resultado operacional', data.result)}
+          {data.byKind.size > 0 && row('Movimentações', data.movement, undefined, 0, 'movement')}
+          {open.has('movement') && sorted(data.byKind, new Map([...data.byKind.keys()].map(k=>[k,k])), '').map(m=>
+            <Fragment key={m.id}>{row(m.label,m.values,undefined,1)}</Fragment>)}
           {row('Saldo final', data.closing)}
         </tbody>
       </table>

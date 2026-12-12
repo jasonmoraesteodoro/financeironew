@@ -83,7 +83,7 @@ const InvestmentForm: React.FC<InvestmentFormProps> = ({
       <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <h3 className="text-lg font-semibold text-gray-900">
-            {transaction ? 'Editar' : 'Novo'} Investimento
+            {transaction ? 'Editar' : 'Novo'} saldo
           </h3>
           <button
             onClick={onClose}
@@ -140,7 +140,7 @@ const InvestmentForm: React.FC<InvestmentFormProps> = ({
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Data do Investimento
+              Data do saldo
             </label>
             <input
               type="date"
